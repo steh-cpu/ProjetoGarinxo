@@ -1,0 +1,139 @@
+﻿<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Garinxo</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="auth-page">
+    <div class="page-container">
+        <section class="auth-card">
+            <div class="brand">
+                <img src="assets/logosemfundo.png" alt="Garinxo" class="brand-logo">
+            </div>
+
+            <div class="message-box" id="loginMessage"></div>
+
+            <form id="loginForm">
+                <div>
+                    <label for="cpfLogin">CPF</label>
+                    <input id="cpfLogin" type="text" placeholder="000.000.000-00" maxlength="14" autocomplete="username" required>
+                </div>
+
+                <div>
+                    <label for="passwordLogin">Senha</label>
+                    <input id="passwordLogin" type="password" placeholder="Digite sua senha" autocomplete="current-password" required>
+                </div>
+
+                <button type="submit" class="primary-btn">Entrar</button>
+            </form>
+            <p>OU</p>
+
+            <div class="social-buttons">
+                <button id="gmailBtn" type="button" class="social-btn gmail">Entrar com Gmail</button>
+                <button id="facebookBtn" type="button" class="social-btn facebook">Entrar com Facebook</button>
+            </div>
+
+            <p class="small-text">Ainda não tem cadastro? <a href="criarcadastro.html">Crie uma conta</a></p>
+        </section>
+
+        <section class="hero-panel">
+            <h2>Seu portal municipal moderno</h2>
+            <p>Use seu CPF para acessar o painel e acompanhar serviços. Suas informações estão seguras conosco.</p>
+        </section>
+    </div>
+
+    <script>
+        // Chave do localStorage onde os usuários são armazenados
+        const storageKey = 'garinxoUsers';
+        const sessionKey = 'garinxoCurrentUser';
+
+        // Função para ler os usuários do localStorage
+        function getUsers() {
+            const saved = localStorage.getItem(storageKey);
+            return saved ? JSON.parse(saved) : [];
+        }
+
+        // Função para gravar usuários no localStorage
+        function saveUsers(users) {
+            localStorage.setItem(storageKey, JSON.stringify(users));
+        }
+
+        // Normaliza o CPF removendo caracteres não numéricos
+        function normalizeCPF(value) {
+            return value.replace(/\D/g, '');
+        }
+
+        // Exibe mensagens de sucesso ou erro na interface
+        function showMessage(text, type = 'error') {
+            const box = document.getElementById('loginMessage');
+            box.textContent = text;
+            box.className = `message-box ${type}`;
+            box.style.display = 'block';
+            setTimeout(() => {
+                box.style.display = 'none';
+            }, 5000);
+        }
+
+        // Máscara visual para CPF durante a digitação
+        function maskCPF(value) {
+            const digits = normalizeCPF(value);
+            const part1 = digits.slice(0, 3);
+            const part2 = digits.slice(3, 6);
+            const part3 = digits.slice(6, 9);
+            const part4 = digits.slice(9, 11);
+            let masked = part1;
+            if (part2) masked += '.' + part2;
+            if (part3) masked += '.' + part3;
+            if (part4) masked += '-' + part4;
+            return masked;
+        }
+
+        document.getElementById('cpfLogin').addEventListener('input', event => {
+            event.target.value = maskCPF(event.target.value);
+        });
+
+        document.getElementById('loginForm').addEventListener('submit', event => {
+            event.preventDefault();
+            const cpf = normalizeCPF(document.getElementById('cpfLogin').value);
+            const password = document.getElementById('passwordLogin').value.trim();
+
+            if (cpf.length !== 11) {
+                showMessage('Informe um CPF válido com 11 dígitos.', 'error');
+                return;
+            }
+
+            if (!password) {
+                showMessage('Informe sua senha.', 'error');
+                return;
+            }
+
+            const users = getUsers();
+            const user = users.find(entry => entry.cpf === cpf);
+
+            if (!user) {
+                showMessage('CPF não encontrado. Crie uma conta primeiro.', 'error');
+                return;
+            }
+
+            if (user.password !== password) {
+                showMessage('Senha incorreta. Verifique e tente novamente.', 'error');
+                return;
+            }
+
+            // Salva o usuário atual e redireciona para a página principal
+            localStorage.setItem(sessionKey, cpf);
+            window.location.href = 'principal.html';
+        });
+
+        document.getElementById('gmailBtn').addEventListener('click', () => {
+            showMessage('Login com Gmail não está disponível neste protótipo.', 'success');
+        });
+
+        document.getElementById('facebookBtn').addEventListener('click', () => {
+            showMessage('Login com Facebook não está disponível neste protótipo.', 'success');
+        });
+    </script>
+</body>
+</html>
